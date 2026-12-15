@@ -186,6 +186,35 @@
             margin-bottom: 14px;
         }
 
+        .activity-card.weekly-card {
+            text-align: center;
+            transition: 0.2s ease;
+        }
+
+        .activity-card.weekly-card:hover {
+            border-color: #b9dfca;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(11, 143, 77, 0.10);
+        }
+
+        .activity-card.weekly-card .activity-icon {
+            display: flex;
+            margin: 0 auto 14px;
+        }
+
+        .activity-time {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 14px;
+            border-radius: 999px;
+            background: var(--sky);
+            color: var(--primary-dark);
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 8px 12px;
+        }
+
         .activity-table thead th {
             background: var(--primary);
             color: #fff;
@@ -358,13 +387,21 @@
         const categoryActivities = {
             SMP: {
                 harian: [],
-                mingguan: ["Kajian Mingguan", "Olahraga Santri", "Muhadharah"],
+                mingguan: [
+                    { name: "Bacaan Tahlil", time: "Setelah sholat Maghrib", icon: "fa-book-open" },
+                    { name: "Bacaan Maulid", time: "Setelah makan malam", icon: "fa-moon" },
+                    { name: "Ekstra Qiraat", time: "Setelah makan malam", icon: "fa-microphone-lines" }
+                ],
                 bulanan: ["Setoran Bulanan", "Rapat Orang Tua", "Evaluasi Belajar"],
                 tahunan: ["Penerimaan Santri Baru", "Pekan Ekstrakurikuler", "Ujian Tahunan"]
             },
             MA: {
                 harian: [],
-                mingguan: ["Kajian Kitab", "Muhadharah", "Pembinaan Akademik"],
+                mingguan: [
+                    { name: "Bacaan Tahlil", time: "Setelah sholat Maghrib", icon: "fa-book-open" },
+                    { name: "Bacaan Maulid", time: "Setelah makan malam", icon: "fa-moon" },
+                    { name: "Ekstra Qiraat", time: "Setelah makan malam", icon: "fa-microphone-lines" }
+                ],
                 bulanan: ["Evaluasi Hafalan", "Pelatihan Kepemimpinan", "Rapat Kelas"],
                 tahunan: ["Penerimaan Santri Baru", "Try Out", "Wisuda MA"]
             },
@@ -396,15 +433,22 @@
             const categoryData = categoryActivities[selectedCategory];
             const activities = period === "harian"
                 ? categoryData.harian
-                : categoryData[period].map(name => ({ name, time: "—" }));
+                : categoryData[period].map(activity =>
+                    typeof activity === "string"
+                        ? { name: activity, time: "—", icon: "fa-calendar-check" }
+                        : activity
+                );
 
             if (period !== "harian") {
-                list.innerHTML = activities.map(({ name }) => `
-                    <div class="col-12">
-                        <article class="activity-card">
-                            <span class="activity-icon"><i class="fa-solid fa-calendar-check"></i></span>
+                const cardColumn = period === "mingguan" ? "col-md-4" : "col-12";
+                list.innerHTML = activities.map(({ name, time, icon }) => `
+                    <div class="col-12 ${cardColumn}">
+                        <article class="activity-card ${period === "mingguan" ? "weekly-card" : ""}">
+                            <span class="activity-icon"><i class="fa-solid ${icon}"></i></span>
                             <h3 class="h6 fw-bold mb-2">${name}</h3>
-                            <p class="small text-muted mb-0">${period.charAt(0).toUpperCase() + period.slice(1)} · ${selectedCategory}</p>
+                            ${period === "mingguan"
+                                ? `<span class="activity-time"><i class="fa-solid fa-clock"></i>${time}</span>`
+                                : `<p class="small text-muted mb-0">${period.charAt(0).toUpperCase() + period.slice(1)} · ${selectedCategory}</p>`}
                         </article>
                     </div>
                 `).join("");
